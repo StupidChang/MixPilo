@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "yamnet-4d8b4a53",
+  "source": "https://huggingface.co/litert-community/MediaPipe-AudioClassifier-YAMNet/resolve/fcd63e19bd0a7a0d3d8c9c070af1898f7dd29675/yamnet.tflite",
+  "license": "Apache-2.0",
+  "sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "input": "mono-f32le-16000-15600-v1",
+  "output": "audioset-521-v1",
+  "policy": "advisory-only"
+}
+

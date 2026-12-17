@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.22)
+project(MixPilot VERSION 1.0.0 LANGUAGES C CXX)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
+  set(MIXPILOT_JUCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/JUCE")
+  add_subdirectory(JUCE)
+else()
+  include(FetchContent)
+  FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a)
+  FetchContent_MakeAvailable(JUCE)
+  set(MIXPILOT_JUCE_DIR "${juce_SOURCE_DIR}")
+endif()
+juce_add_plugin(MixPilot COMPANY_NAME MixPilot PLUGIN_MANUFACTURER_CODE Mplt PLUGIN_CODE Mp01 FORMATS VST3)
+target_sources(MixPilot PRIVATE Plugin.cpp)
+target_compile_features(MixPilot PRIVATE cxx_std_17)
+target_compile_definitions(MixPilot PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
+target_link_libraries(MixPilot PRIVATE juce::juce_audio_utils juce::juce_recommended_config_flags)
+if(MSVC)
+ target_compile_options(MixPilot PRIVATE /utf-8)
+endif()
+
+add_executable(MixPilotPreview EXCLUDE_FROM_ALL Preview.cpp)
+target_link_libraries(MixPilotPreview PRIVATE MixPilot)
+target_include_directories(MixPilotPreview PRIVATE "${MIXPILOT_JUCE_DIR}/modules")
+target_compile_definitions(MixPilotPreview PRIVATE JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 JUCE_STANDALONE_APPLICATION=1)
+target_compile_features(MixPilotPreview PRIVATE cxx_std_17)
+set_property(SOURCE Preview.cpp APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Plugin.cpp;${CMAKE_CURRENT_SOURCE_DIR}/Strip.h;${CMAKE_CURRENT_SOURCE_DIR}/Meter.h;${CMAKE_CURRENT_SOURCE_DIR}/Spectrum.h;${CMAKE_CURRENT_SOURCE_DIR}/Overlap.h;${CMAKE_CURRENT_SOURCE_DIR}/GroupPanel.inc;${CMAKE_CURRENT_SOURCE_DIR}/GroupVotes.h")
+
+
+
+
