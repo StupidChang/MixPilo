@@ -123,12 +123,15 @@ struct Skin:LookAndFeel_V4{
  }
 };
 #include "PilotGuide.h"
+#include "ComposeView.h"
 struct Panel final:AudioProcessorEditor,private Timer{
  Mix& owner;
  Skin skin;
  Colour mint{0xff69e6c1},fog{0xffa4b3c3},blue{0xff81b4ff},gold{0xffffbd81},white{0xfff0f5fa};
  TextButton help{L"圖解教學"};
  PilotGuide guide;
+ TextButton compose{L"編曲助手"};
+ ComposeView arrangement;
  ComboBox role,group;
  TextButton original{"Original"},freeze{"Freeze"},overlay{"Overlay"},match{"RMS match"},key{"Ext. key"},apply{"Apply"},undo{"Undo"},reset{"Reset FX"};
  ComboBox bandChoice;
@@ -198,6 +201,10 @@ struct Panel final:AudioProcessorEditor,private Timer{
   skin.setColour(TextButton::buttonOnColourId,mint);
   skin.setColour(TextButton::textColourOnId,Colour(0xff10241f));
   auto place=[&](Component& c,int x,int y,int w){addAndMakeVisible(c);c.setBounds(x,y,w,30);};
+  place(compose,374,86,148);
+  compose.setColour(TextButton::buttonColourId,Colour(0xff205348));
+  addChildComponent(arrangement);arrangement.setBounds(getLocalBounds());
+  compose.onClick=[this]{arrangement.setVisible(true);arrangement.toFront(true);timerCallback();};
   place(help,680,20,96);
   addChildComponent(guide);guide.setBounds(getLocalBounds());
   help.onClick=[this]{guide.open(*this);};
@@ -287,7 +294,8 @@ struct Panel final:AudioProcessorEditor,private Timer{
   {
    std::lock_guard<std::mutex> lock(guard);
    auto now=Time::getMillisecondCounterHiRes();
-   for(auto* b:buses)if(b==&owner||(overlay.getToggleState()&&owner.includes(*b)))b->spectrum.refresh(b->meter,now);
+   for(auto* b:buses)if(b==&owner||((overlay.getToggleState()||arrangement.isVisible())&&owner.includes(*b)))b->spectrum.refresh(b->meter,now);
+   if(arrangement.isVisible())arrangement.update(owner,now,scanGroup);
    compareBuses(now);
    state.prune(k,owner.rate.load());
    scanStatus=state.scanStatus;

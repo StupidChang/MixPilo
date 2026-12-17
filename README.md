@@ -1,12 +1,19 @@
-# MixPilot 1.0.0 RC4｜Windows x64 VST3 試用指南
+# MixPilot 1.0.0 RC5｜Windows x64 VST3 試用指南
 
 候選版，尚未完成 Studio One 7、實際音樂盲聽與商用發布驗收。使用歌曲副本，先備份舊版與工程。關閉宿主，複製整個 MixPilot.vst3 資料夾至 %LOCALAPPDATA%\Programs\Common\VST3，避免相同 ID 的舊版並存，再開宿主掃描。需要回退時關閉宿主並還原舊版套件與工程副本。
 
-## RC4 圖解教學與安裝精靈
+## RC5 圖解教學與安裝精靈
 
-在插件頂部按「圖解教學」查看六頁離線操作示意。主奏 BUS 選 Lead 可避免新增自動削減，已有的削減會保留。詳見 [繁中快速指南](QUICKSTART-zh-TW.md)。
+在插件頂部按「圖解教學」查看七頁離線操作示意。主奏 BUS 選 Lead 可避免新增自動削減，已有的削減會保留。詳見 [繁中快速指南](QUICKSTART-zh-TW.md)。
 
-要自行製作 EXE，先執行 `build.cmd`，將 `build\MixPilot_artefacts\Release\VST3\MixPilot.vst3` 整個資料夾和 `QUICKSTART-zh-TW.md` 複製到 `build\rc4-package\`，再用 Inno Setup 6.7.4 編譯 `MixPilot.iss`。輸出在 `dist\`。安裝前請關閉宿主並備份舊版。
+要自行製作 EXE，先執行 `build.cmd`，將 `build\MixPilot_artefacts\Release\VST3\MixPilot.vst3` 整個資料夾和 `QUICKSTART-zh-TW.md` 複製到 `build\rc5-package\`，再用 Inno Setup 6.7.4 編譯 `MixPilot.iss`。輸出在 `dist\`。安裝前請關閉宿主並備份舊版。
+
+## 編曲助手
+
+1. 在想聽清楚的 BUS 開啟插件。讓它和原伴奏選同一組並按 Join，關閉 Original 和 RMS match。不同歌曲分組，避免重複計入子軌和總線。打開頻譜上方的「編曲助手」，不需執行 Auto EQ。
+2. 先讓新增樂器留在組外，循環播放主旋律明確的段落，按「量測 A」。等到 A 已記錄。主聲部可單獨測 A。讓新增樂器加入，再從相同位置播放並按「量測 B」。每次取 96 幀，主聲部至少要有 12 幀發聲。中途更動成員或中斷播放時請重測。宿主若暫停處理靜音軌，請讓它 Leave。
+3. 藍條為 A，綠條為即時或固定的 B。右下角標出變化最大的頻段。先將提示的 BUS 降低 3 dB 試聽，再逐一試短尾音、換音色、移八度、錯開節奏。一次只改一項，按 B 重測。清除可回即時模式。統計只留在這個編輯器記憶體，不存音訊。
+4. 以主聲部發聲幀為分母，統計其他 BUS 同時發聲、同頻重疊及同頻高出至少 3 dB 的比例。60 Hz 至 12 kHz 內雙方頻點需達 −48 dBFS，重疊要求對方同一 FFT 頻點至少達本機電平減 6 dB。每幀每區最多計一次，各區可同時出現。這是插件插入點的頻譜統計，沒有計入後級推桿、聲像、MIDI 或節拍，也不會自動對齊段落、匹配響度或判斷音質。和聲或同奏也會重疊，請等響度盲聽確認。
 
 ## 整組試聽
 

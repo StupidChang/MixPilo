@@ -95,13 +95,40 @@ int main(){
  }
  if(panel.shared.role!=5)return 7;
  panel.timerCallback();
+ std::vector<Spectrum> savedSpec;
+ for(auto& m:band)savedSpec.push_back(m->spectrum);
+ panel.compose.onClick();
+ auto& view=panel.arrangement;
+ if(!view.isVisible())return 51;
+ for(auto& m:band){m->spectrum.ready=true;m->spectrum.output.fill(-160);}
+ view.clear();
+ for(int part=0;part<2;++part){
+  if(part)view.b.onClick();else view.a.onClick();
+  for(int j=0;j<96;++j){
+   double now=1000+(part*96+j)*42.;
+   for(auto& m:band)m->spectrum.dataTime=now;
+   band[0]->spectrum.output[128]=-20;
+   band[1]->spectrum.output[128]=j<(part?72:12)?-17:-160;
+   view.update(*band[0],now,false);
+  }
+ }
+ if(view.stats.before.total.shared!=12||view.stats.after.total.shared!=72)return 52;
+ {
+  FileOutputStream png(File::getCurrentWorkingDirectory().getChildFile("build/compose.png"));
+  png.setPosition(0);png.truncate();
+  if(!PNGImageFormat().writeImageToStream(panel.createComponentSnapshot(panel.getLocalBounds()),png))return 53;
+ }
+ view.close.onClick();
+ if(view.isVisible())return 54;
+ for(size_t j=0;j<band.size();++j)band[j]->spectrum=savedSpec[j];
+ panel.timerCallback();
  auto image=panel.createComponentSnapshot(panel.getLocalBounds());
- FileOutputStream out(File::getCurrentWorkingDirectory().getChildFile("build/MixPilot-rc4.png"));
+ FileOutputStream out(File::getCurrentWorkingDirectory().getChildFile("build/MixPilot-rc5.png"));
  out.setPosition(0);out.truncate();
  if(!PNGImageFormat().writeImageToStream(image,out))return 1;
  auto& b=*band[0];
  panel.help.onClick();
- for(int i=0;i<6;++i){
+ for(int i=0;i<7;++i){
   if(!panel.guide.isVisible()||panel.guide.index!=i)return 41;
   auto shot=panel.createComponentSnapshot(panel.getLocalBounds());
   FileOutputStream png(File::getCurrentWorkingDirectory().getChildFile("build/guide-"+String(i)+".png"));

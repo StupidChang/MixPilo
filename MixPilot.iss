@@ -1,18 +1,18 @@
-﻿[Setup]
+[Setup]
 #ifdef TestBuild
-AppId=MixPilot.RC4.IsolatedTest
+AppId=MixPilot.RC5.IsolatedTest
 DefaultDirName={src}\sandbox
-OutputDir=build\installer-test
+OutputDir=build\installer-test5
 #else
 AppId=MixPilot.VST3.User
 DefaultDirName={localappdata}\Programs
 OutputDir=dist
 #endif
 AppName=MixPilot VST3
-AppVersion=1.0.0 RC4
+AppVersion=1.0.0 RC5
 AppPublisher=MixPilot
-VersionInfoVersion=1.0.0.4
-OutputBaseFilename=MixPilot-1.0.0-rc4-win64-Setup
+VersionInfoVersion=1.0.0.5
+OutputBaseFilename=MixPilot-1.0.0-rc5-win64-Setup
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -22,20 +22,20 @@ DisableProgramGroupPage=yes
 DisableWelcomePage=no
 CreateAppDir=yes
 UninstallFilesDir={app}\MixPilot
-UninstallDisplayName=MixPilot VST3 1.0.0 RC4
+UninstallDisplayName=MixPilot VST3 1.0.0 RC5
 WizardStyle=modern
 CloseApplications=no
 SetupLogging=no
 
 [Files]
-Source: "build\rc4-package\MixPilot.vst3\Contents\x86_64-win\MixPilot.vst3"; DestDir: "{app}\Common\VST3\MixPilot.vst3\Contents\x86_64-win"; Flags: ignoreversion
-Source: "build\rc4-package\MixPilot.vst3\Contents\Resources\moduleinfo.json"; DestDir: "{app}\Common\VST3\MixPilot.vst3\Contents\Resources"; Flags: ignoreversion
-Source: "build\rc4-package\QUICKSTART-zh-TW.md"; DestDir: "{app}\MixPilot"; Flags: ignoreversion
+Source: "build\rc5-package\MixPilot.vst3\Contents\x86_64-win\MixPilot.vst3"; DestDir: "{app}\Common\VST3\MixPilot.vst3\Contents\x86_64-win"; Flags: ignoreversion
+Source: "build\rc5-package\MixPilot.vst3\Contents\Resources\moduleinfo.json"; DestDir: "{app}\Common\VST3\MixPilot.vst3\Contents\Resources"; Flags: ignoreversion
+Source: "build\rc5-package\QUICKSTART-zh-TW.md"; DestDir: "{app}\MixPilot"; Flags: ignoreversion
 
 [Messages]
 SetupWindowTitle=%1 安裝精靈
 WelcomeLabel1=歡迎安裝 MixPilot VST3
-WelcomeLabel2=版本 1.0.0 RC4  ·  Windows x64%n%n請先儲存工程並關閉 Studio One 和其他音樂軟體。%n%n安裝程式會更新同一路徑的舊版。若要保留舊版，請先備份到 VST3 掃描目錄以外的位置。%n%n按「下一步」確認安裝位置。
+WelcomeLabel2=版本 1.0.0 RC5  ·  Windows x64%n%n請先儲存工程並關閉 Studio One 和其他音樂軟體。%n%n安裝程式會更新同一路徑的舊版。若要保留舊版，請先備份到 VST3 掃描目錄以外的位置。%n%n按「下一步」確認安裝位置。
 ButtonNext=下一步(&N) >
 ButtonBack=< 上一步(&B)
 ButtonCancel=取消

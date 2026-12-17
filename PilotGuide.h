@@ -1,7 +1,7 @@
 #pragma once
 struct PilotGuide final : Component {
  struct Step { const char *title,*a,*b,*c; Rectangle<int> area,focus; };
- const Step steps[6]={
+ const Step steps[7]={
   {"先把樂器分到不同 BUS","在 Studio One 把同類樂器送到同一個立體聲 BUS，先調好音量。",
    "每個要比較的 BUS 最後一格各放一個 MixPilot，至少需要兩個 BUS。",
    "避免把子軌和它的 BUS 同時加入。Master 和殘響回送也請留在組外。",{},{}},
@@ -19,7 +19,10 @@ struct PilotGuide final : Component {
    "Clear auto 只清除本機的自動 EQ。儲存會保留處理，重開後無法整組復原。",{637,694,382,50},{762,704,247,30}},
   {"單獨試聽突出頻率","選擇可手動調整的樂器角色。播放時若偵測到突出峰值，可按 Try -2 dB。",
    "反覆聽同一段，用 Keep 保留或 Revert 還原。關閉插件視窗前先做決定。",
-   "這是本機手動試聽，和整組 Auto EQ 分開。沒有候選時不必強行調整。",{580,596,323,50},{590,606,303,30}}
+   "這是本機手動試聽，和整組 Auto EQ 分開。沒有候選時不必強行調整。",{580,596,323,50},{590,606,303,30}},
+  {"加入副旋律前後，有什麼差別？","先讓主奏和伴奏加入同組，在主奏視窗按「編曲助手」。播放一段並按量測 A。",
+   "等 A 記錄完成，再讓副旋律 Join。從同一位置重播並按量測 B，等到 96 次。",
+   "藍條是 A，綠條是本次。聽聽主奏有沒有變模糊，再決定要調音量或改寫節奏。",{360,76,178,50},{374,86,148,30}}
  };
  TextButton back{L"上一步"},next{L"下一步"},close{L"關閉"};
  Image screen;
@@ -28,7 +31,7 @@ struct PilotGuide final : Component {
   for(auto b:{&back,&next,&close})addAndMakeVisible(b);
   back.setBounds(620,542,104,36);next.setBounds(736,542,112,36);close.setBounds(752,166,96,32);
   back.onClick=[this]{showPage(index-1);};
-  next.onClick=[this]{if(index==5)dismiss();else showPage(index+1);};
+  next.onClick=[this]{if(index==6)dismiss();else showPage(index+1);};
   close.onClick=[this]{dismiss();};
   setWantsKeyboardFocus(true);
  }
@@ -37,7 +40,7 @@ struct PilotGuide final : Component {
   if(k==KeyPress::escapeKey){dismiss();return true;}return false;
  }
  void showPage(int page){
-  index=page;back.setEnabled(page>0);next.setButtonText(page==5?L"完成":L"下一步");repaint();
+  index=page;back.setEnabled(page>0);next.setButtonText(page==6?L"完成":L"下一步");repaint();
  }
  void open(Component& panel){
   screen=panel.createComponentSnapshot(panel.getLocalBounds());
@@ -50,7 +53,7 @@ struct PilotGuide final : Component {
    g.setColour(col);g.setFont(Font(FontOptions("Microsoft JhengHei UI",size,Font::plain)));
    g.drawText(str,x,y,w,34,Justification::centredLeft);
   };
-  label(L"MixPilot    /    圖解教學     0"+String(index+1)+"   /   06",192,166,500,17,mint);
+  label(L"MixPilot    /    圖解教學     0"+String(index+1)+"   /   07",192,166,500,17,mint);
   label(String::fromUTF8(s.title),192,210,655,28,white);
   g.setColour(Colour(0xff0e151d));g.fillRoundedRectangle(192,261,656,108,10);
   if(index==0){
@@ -71,6 +74,6 @@ struct PilotGuide final : Component {
   }
   int row=386;
   for(auto str:{s.a,s.b,s.c}){label(String::fromUTF8(str),192,row,656,17,white);row+=41;}
-  for(int i=0;i<6;i++){g.setColour(index==i?mint:Colour(0xff405262));g.fillRoundedRectangle(192+i*34,557,26,5,2);}
+  for(int i=0;i<7;i++){g.setColour(index==i?mint:Colour(0xff405262));g.fillRoundedRectangle(192+i*34,557,26,5,2);}
  }
 };
