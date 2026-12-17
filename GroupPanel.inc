@@ -57,7 +57,7 @@ struct GroupSession {
   int changed=0;
   for(auto& e:entries){
    if(e.oldGain!=0)continue;
-   e.applied=e.votes.suggestion();
+   e.applied=e.votes.suggestionForRole(e.role);
    if(!e.applied)continue;
    auto& b=*findEntry(e);
    notifyParam(b,"autoHz",float(e.applied));notifyParam(b,"autoGain",-1.5f);

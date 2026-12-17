@@ -33,6 +33,8 @@ struct GroupVotes {
             v.hits++;v.hz+=hz;
         }
     }
+    static constexpr int leadRole=9; // Stable bus parameter index in Plugin.cpp
+    int suggestionForRole(int role)const{return role==leadRole?0:suggestion();}
     int suggestion()const{
         Vote best;
         for(auto v:votes)if(v.hits>best.hits)best=v;

@@ -1,0 +1,80 @@
+﻿<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>MixPilot 雙版本盲聽</title>
+<style>body{background:#10161d;color:#e2ebf2;font:17px/1.7 system-ui;max-width:740px;margin:6vh auto;padding:22px}section{background:#1b2530;border-radius:16px;padding:24px;margin:16px 0}b,h2{color:#76e4c5}button{background:#354457;color:white;border:none;border-radius:9px;padding:12px 20px;margin:6px;font:inherit;cursor:pointer}button.on,#load{background:#76e4c5;color:#10201e}button:disabled{opacity:.4}input{margin:10px}p{color:#abbccd}#msg{white-space:pre-line}</style>
+<b>MIXPILOT　 /　LISTEN</b><h1>哪一版讓你更容易聽清主奏？</h1>
+<p>從相同起點匯出兩份 10–30 秒立體聲 WAV，只改變 Group EQ。關閉匯出正規化及隨機效果。檔案僅在本頁記憶體處理。</p>
+<section id="files">原混音 <input id="dry" type="file" accept=".wav"><br>處理版 <input id="wet" type="file" accept=".wav"><br><button id="load">匹配響度並隨機排列</button></section>
+<section id="listen" hidden><b id="round"></b><br><button id="a">聽 A</button><button id="b">聽 B</button><button id="stop">停止</button>
+<p>留意主旋律、咬字、厚度和瞬態。聽完兩版再投票。每回合重新隨機排列。</p>
+<button id="va">偏好 A</button><button id="vb">偏好 B</button><button id="tie">沒差別</button></section>
+<section id="msg">先把監聽音量調低。共五回合，可在同一播放位置切換。</section>
+<button onclick="location.reload()">清除並重新開始</button>
+<script>
+function powerWindows(channels){
+ const n=channels[0].length,e=new Float64Array(n);
+ for(const samples of channels){
+  let x1=0,x2=0,y1=0,y2=0,u1=0,u2=0;
+  for(let i=0;i<n;i++){
+   const x=samples[i];
+   const y=1.53512485958697*x-2.69169618940638*x1+1.19839281085285*x2+1.69065929318241*y1-.73248077421585*y2;
+   const u=y-2*y1+y2+1.99004745483398*u1-.99007225036621*u2;
+   x2=x1;x1=x;y2=y1;y1=y;u2=u1;u1=u;e[i]+=u*u;
+  }
+ }
+ let p=[];
+ for(let i=0;i+19200<=n;i+=4800){
+  let s=0;for(let j=i;j<i+19200;j++)s+=e[j];
+  if(s/19200>10**((-70+.691)/10))p.push(s/19200);
+ }
+ const mean=v=>v.reduce((s,x)=>s+x,0)/v.length;
+ const threshold=mean(p)/10;
+ return -.691+10*Math.log10(mean(p.filter(x=>x>=threshold)));
+}
+const el=id=>document.getElementById(id);
+let ctx,buf,vol,flip,heard=0,sources=[],gains=[],votes=[0,0,0],matchInfo;
+function halt(){for(const s of sources)s.stop();sources=[];el('a').className=el('b').className=''}
+function next(){
+ halt();heard=0;flip=crypto.getRandomValues(new Uint8Array(1))[0]&1;
+ const n=votes.reduce((s,x)=>s+x,0);
+ if(n===5){
+  el('listen').hidden=true;
+  el('msg').textContent='原混音 '+votes[0]+' 票　處理版 '+votes[1]+' 票　沒差別 '+votes[2]+' 票\n'+matchInfo+'\n同一段重複五次只代表這段的偏好。請另測主歌、副歌和不需修正的段落。';return;
+ }
+ el('round').textContent='第 '+(n+1)+' / 5 回合';
+ for(const id of ['va','vb','tie'])el(id).disabled=true;
+}
+function play(i){
+ ctx.resume();
+ if(!sources.length){
+  gains=buf.map(()=>ctx.createGain());
+  const start=ctx.currentTime+.05;
+  sources=buf.map((v,j)=>{const s=ctx.createBufferSource();s.buffer=v;s.loop=true;gains[j].gain.value=0;s.connect(gains[j]).connect(ctx.destination);s.start(start);return s});
+ }
+ gains.forEach((g,j)=>g.gain.setTargetAtTime(j===(i^flip)?vol[j]:0,ctx.currentTime,.005));
+ heard|=1<<i;el('a').className=i?'':'on';el('b').className=i?'on':'';
+ if(heard===3)for(const id of ['va','vb','tie'])el(id).disabled=false;
+}
+el('load').onclick=async()=>{
+ try{
+  el('load').disabled=true;
+  ctx??=new AudioContext({sampleRate:48000});await ctx.resume();
+  buf=await Promise.all(['dry','wet'].map(async id=>ctx.decodeAudioData(await el(id).files[0].arrayBuffer())));
+  if(buf[0].length!==buf[1].length||buf.some(x=>x.numberOfChannels!==2||x.duration<1||x.duration>60||x.sampleRate!==48000))throw Error();
+  const levels=buf.map(x=>powerWindows([x.getChannelData(0),x.getChannelData(1)]));
+  if(!levels.every(Number.isFinite))throw Error();
+  let peak=0,diff=0;
+  for(let ch=0;ch<2;ch++){
+   let x=buf[0].getChannelData(ch),y=buf[1].getChannelData(ch);
+   for(let i=0;i<x.length;i++){peak=Math.max(peak,Math.abs(x[i]),Math.abs(y[i]));diff=Math.max(diff,Math.abs(x[i]-y[i]))}
+  }
+  if(diff===0){el('msg').textContent='兩份解碼後的音訊完全相同。確認 Auto EQ 是否有套用，或是否選了同一檔案。';return}
+  vol=levels.map(x=>10**((Math.min(...levels)-x)/20)*Math.min(1,.8/peak));
+  matchInfo='匹配前估計響度（LUFS）　原混音 '+levels[0].toFixed(2)+'　處理版 '+levels[1].toFixed(2);
+  el('files').hidden=true;el('listen').hidden=false;el('msg').textContent='已用 48 kHz K 加權和雙閘門估計整段響度，衰減較響的一版。';next();
+ }catch{el('msg').textContent='請選擇等長、非靜音、1–60 秒的兩份立體聲 WAV，使用新版 Edge 或 Chrome。'}
+ finally{el('load').disabled=false}
+};
+el('a').onclick=()=>play(0);el('b').onclick=()=>play(1);el('stop').onclick=halt;
+el('va').onclick=()=>{votes[flip]++;next()};el('vb').onclick=()=>{votes[1-flip]++;next()};el('tie').onclick=()=>{votes[2]++;next()};
+</script></html>

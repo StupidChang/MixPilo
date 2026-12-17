@@ -23,6 +23,9 @@ target_link_libraries(MixPilotPreview PRIVATE MixPilot)
 target_include_directories(MixPilotPreview PRIVATE "${MIXPILOT_JUCE_DIR}/modules")
 target_compile_definitions(MixPilotPreview PRIVATE JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 JUCE_STANDALONE_APPLICATION=1)
 target_compile_features(MixPilotPreview PRIVATE cxx_std_17)
+if(MSVC)
+ target_compile_options(MixPilotPreview PRIVATE /utf-8)
+endif()
 set_property(SOURCE Preview.cpp APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Plugin.cpp;${CMAKE_CURRENT_SOURCE_DIR}/Strip.h;${CMAKE_CURRENT_SOURCE_DIR}/Meter.h;${CMAKE_CURRENT_SOURCE_DIR}/Spectrum.h;${CMAKE_CURRENT_SOURCE_DIR}/Overlap.h;${CMAKE_CURRENT_SOURCE_DIR}/GroupPanel.inc;${CMAKE_CURRENT_SOURCE_DIR}/GroupVotes.h")
 
 

@@ -1,6 +1,12 @@
-﻿# MixPilot 1.0.0 RC2｜Windows x64 VST3 試用指南
+# MixPilot 1.0.0 RC4｜Windows x64 VST3 試用指南
 
 候選版，尚未完成 Studio One 7、實際音樂盲聽與商用發布驗收。使用歌曲副本，先備份舊版與工程。關閉宿主，複製整個 MixPilot.vst3 資料夾至 %LOCALAPPDATA%\Programs\Common\VST3，避免相同 ID 的舊版並存，再開宿主掃描。需要回退時關閉宿主並還原舊版套件與工程副本。
+
+## RC4 圖解教學與安裝精靈
+
+在插件頂部按「圖解教學」查看六頁離線操作示意。主奏 BUS 選 Lead 可避免新增自動削減，已有的削減會保留。詳見 [繁中快速指南](QUICKSTART-zh-TW.md)。
+
+要自行製作 EXE，先執行 `build.cmd`，將 `build\MixPilot_artefacts\Release\VST3\MixPilot.vst3` 整個資料夾和 `QUICKSTART-zh-TW.md` 複製到 `build\rc4-package\`，再用 Inno Setup 6.7.4 編譯 `MixPilot.iss`。輸出在 `dist\`。安裝前請關閉宿主並備份舊版。
 
 ## 整組試聽
 

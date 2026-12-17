@@ -18,6 +18,8 @@ int main(){
     votes.observe(a,sr,{&a,&b});votes.observe(a,sr,{&a,&b});
    }
    assert(votes.frames==140);
+   assert(votes.suggestionForRole(9)==0);
+   for(int role=0;role<=10;++role)if(role!=9)assert(votes.suggestionForRole(role)==votes.suggestion());
    if(!mode)assert(std::abs(votes.suggestion()-750)<14);
    else assert(votes.suggestion()==0);
   }

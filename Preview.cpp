@@ -96,10 +96,20 @@ int main(){
  if(panel.shared.role!=5)return 7;
  panel.timerCallback();
  auto image=panel.createComponentSnapshot(panel.getLocalBounds());
- FileOutputStream out(File::getCurrentWorkingDirectory().getChildFile("MixPilot-1.0.0-rc2.png"));
+ FileOutputStream out(File::getCurrentWorkingDirectory().getChildFile("build/MixPilot-rc4.png"));
  out.setPosition(0);out.truncate();
  if(!PNGImageFormat().writeImageToStream(image,out))return 1;
  auto& b=*band[0];
+ panel.help.onClick();
+ for(int i=0;i<6;++i){
+  if(!panel.guide.isVisible()||panel.guide.index!=i)return 41;
+  auto shot=panel.createComponentSnapshot(panel.getLocalBounds());
+  FileOutputStream png(File::getCurrentWorkingDirectory().getChildFile("build/guide-"+String(i)+".png"));
+  png.setPosition(0);png.truncate();
+  if(!PNGImageFormat().writeImageToStream(shot,png))return 42;
+  panel.guide.next.onClick();
+ }
+ if(panel.guide.isVisible())return 43;
  if(!panel.tryCut.isEnabled())return 2;
  panel.tryCut.onClick();
  if(panel.trial!=2||b.extra[2]->load()!=-2)return 3;

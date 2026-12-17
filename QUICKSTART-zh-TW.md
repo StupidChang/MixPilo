@@ -1,6 +1,12 @@
-﻿# MixPilot 1.0.0 RC2｜Windows x64 VST3 試用指南
+# MixPilot 1.0.0 RC4｜Windows x64 VST3 試用指南
+
+執行 MixPilot-1.0.0-rc4-win64-Setup.exe 即可安裝。安裝後直接在插件頂部按「圖解教學」。可從 Windows 已安裝的應用程式移除。下方複製步驟僅供 ZIP 手動安裝。
 
 候選版，尚未完成 Studio One 7、實際音樂盲聽與商用發布驗收。使用歌曲副本，先備份舊版與工程。關閉宿主，複製整個 MixPilot.vst3 資料夾至 %LOCALAPPDATA%\Programs\Common\VST3，避免相同 ID 的舊版並存，再開宿主掃描。需要回退時關閉宿主並還原舊版套件與工程副本。
+
+## 主奏保護
+
+分析前把主奏 BUS 設為 Lead。它會參與比較，Auto EQ 會跳過對它的新削減。既有削減仍會播放，若要移除請在該 BUS 按 Clear auto。未指定角色或選 Vocal 不會啟用此保護。切換角色前請先確認該軌的手動效果設定。
 
 ## 整組試聽
 

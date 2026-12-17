@@ -122,10 +122,13 @@ struct Skin:LookAndFeel_V4{
   g.setColour(colour);g.drawLine(cx+sin(angle)*7,cy-cos(angle)*7,cx+sin(angle)*(r-9),cy-cos(angle)*(r-9),3);
  }
 };
+#include "PilotGuide.h"
 struct Panel final:AudioProcessorEditor,private Timer{
  Mix& owner;
  Skin skin;
  Colour mint{0xff69e6c1},fog{0xffa4b3c3},blue{0xff81b4ff},gold{0xffffbd81},white{0xfff0f5fa};
+ TextButton help{L"圖解教學"};
+ PilotGuide guide;
  ComboBox role,group;
  TextButton original{"Original"},freeze{"Freeze"},overlay{"Overlay"},match{"RMS match"},key{"Ext. key"},apply{"Apply"},undo{"Undo"},reset{"Reset FX"};
  ComboBox bandChoice;
@@ -195,6 +198,9 @@ struct Panel final:AudioProcessorEditor,private Timer{
   skin.setColour(TextButton::buttonOnColourId,mint);
   skin.setColour(TextButton::textColourOnId,Colour(0xff10241f));
   auto place=[&](Component& c,int x,int y,int w){addAndMakeVisible(c);c.setBounds(x,y,w,30);};
+  place(help,680,20,96);
+  addChildComponent(guide);guide.setBounds(getLocalBounds());
+  help.onClick=[this]{guide.open(*this);};
   place(join,566,20,104);
   join.onClick=[this]{
    owner.joined=owner.joined.load()==int(owner.group->load())?0:int(owner.group->load());
@@ -350,7 +356,7 @@ void Panel::paint(Graphics& g){
  auto box=[&](float x,float y,float w,float h){g.setColour(Colour(0xff19212b));g.fillRoundedRectangle(x,y,w,h,12);};
  for(int i=0;i<5;++i){float h=std::array<float,5>{10,21,30,17,9}[i];g.setColour(mint);g.fillRoundedRectangle(28+i*6,35-h/2,4,h,2);}
  text("MixPilot",70,23,120,26,white,true);text("BUS",217,24,40,13,fog,true);text("GROUP",407,24,55,13,fog,true);
- text(String(owner.rate.load()/1000,1)+" kHz",688,24,90,14,fog);
+ text(String(owner.rate.load()/1000,1)+" kHz",70,46,100,11,fog);
  box(24,70,715,350);box(753,70,263,194);box(753,277,263,143);
  text("Spectrum",46,90,130,20,white,true);
  text("INPUT",202,90,80,13,fog,true);text("OUTPUT",284,90,90,13,mint,true);
@@ -394,6 +400,7 @@ void Panel::paint(Graphics& g){
  if(status.isEmpty())status=!owner.eligible()?"Role excluded":!owner.group->load()?"Select A-H per song":!owner.joined?"Join to include this bus":!owner.member(int(owner.group->load()))?"Disable Original / RMS match":"Play a busy section";
  text(String(members)+" joined    /    "+status,155,708,325,15,white);
  if(owner.autoGain->load()!=0)text(String(owner.autoHz->load(),0)+" Hz  "+String(owner.autoGain->load(),1)+" dB",477,708,162,14,mint);
+ else if(owner.role->load()==GroupVotes::leadRole)text("Lead protected",477,708,162,14,mint);
  box(24,650,992,39);
  text("SHARED BAND",40,658,132,14,blue,true);
  if(shared.role&&!hold){
